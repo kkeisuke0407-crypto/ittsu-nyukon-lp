@@ -39,6 +39,9 @@
 .st__key input{height:48px;padding:0 12px;border:2px solid var(--line);border-radius:8px;font:700 16px var(--f)}
 .st__key button{height:48px;border:0;border-radius:8px;background:var(--fire1);color:#fff;font:900 15px var(--f);cursor:pointer}
 .st__msg{margin-top:14px;text-align:center;font-weight:700;font-size:13px;color:var(--mute)}
+.st__h3{margin-top:18px;font-weight:900;font-size:14px}
+.st__sent{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;font-weight:900}
+.st__sent input{width:110px;height:40px;padding:0 10px;border:2px solid var(--line);border-radius:8px;font:700 16px var(--f)}
 </style>
 </head>
 <body>
@@ -60,7 +63,14 @@
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
   const hashKey = (location.hash.match(/k=([^&]+)/) || [])[1];
   if (hashKey) { ls.set('ittsu_stats_key', decodeURIComponent(hashKey)); history.replaceState(null, '', location.pathname + location.search); }
-  const NAMES = { qr: 'チラシのQR', direct: '直接（URL入力・ブックマーク）', web: '検索・ほかのサイト', test: '自分の確認（数えない端末）' };
+  const NAMES = { qr: 'チラシのQR', direct: '直接（URL入力・ブックマーク）', web: '検索・ほかのサイト', test: '自分の確認（数えない端末）', __form: 'フォーム営業（会社ごとの目印の合計）' };
+  // フォーム営業の目印：f＋文面1字＋優先1字＋業種2字＋会社番号3字（例 ftama0a1）。前の形（f_story など）も文面だけ分かる
+  const FORM_RE = /^f([stg])([a-d])([a-z]{2})([0-9a-z]{3})$/;
+  const FORM_OLD = { f_sample: 's', f_story: 't', f_general: 'g' };
+  const isForm = s => FORM_RE.test(s) || s in FORM_OLD;
+  const PAT = { s: '見本を見せる（f_sample）', t: '謎で引く話（f_story）', g: '一般的な案内（f_general）' };
+  let formList = null;
+  fetch('assets/form_list.json', { cache: 'no-store' }).then(r => r.json()).then(j => { formList = j; if (data) draw(); }).catch(() => {});
   const name = s => NAMES[s] || ('目印：' + s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const F = ['uu', 'pv', 'contact', 'book', 'apply'];
@@ -96,7 +106,10 @@
     }));
     const total = {}; Object.keys(bySrc).filter(s => s !== 'test').forEach(s => add(total, bySrc[s]));
     const qr = bySrc.qr || {};
-    const order = ['qr', 'direct', 'web'].concat(Object.keys(bySrc).filter(s => !['qr', 'direct', 'web', 'test'].includes(s)).sort()).concat(bySrc.test ? ['test'] : []).filter(s => bySrc[s]);
+    // フォーム営業の目印は会社ごとに分かれているので、上の表では1行にまとめる
+    const formSrc = Object.keys(bySrc).filter(isForm);
+    if (formSrc.length) { bySrc.__form = {}; formSrc.forEach(s => add(bySrc.__form, bySrc[s])); }
+    const order = ['qr', 'direct', 'web'].concat(bySrc.__form ? ['__form'] : []).concat(Object.keys(bySrc).filter(s => !['qr', 'direct', 'web', 'test', '__form'].includes(s) && !isForm(s)).sort()).concat(bySrc.test ? ['test'] : []).filter(s => bySrc[s]);
     const n = v => (v || 0).toLocaleString();
     app.innerHTML = `
       <div class="st__range" role="group" aria-label="期間">${[[7, '7日'], [30, '30日'], [90, '90日'], [0, 'すべて']].map(([v, l]) => `<button type="button" data-r="${v}" aria-pressed="${v === range}">${l}</button>`).join('')}</div>
@@ -114,8 +127,64 @@
       <div class="st__wrap"><table><thead><tr><th>日付</th><th>訪問者</th><th>うちQR</th><th>表示回数</th><th>予約欄まで</th><th>予約</th><th>申し込み</th></tr></thead><tbody>
         ${dates.length ? dates.filter(d => byDay[d]).map(d => { const r = byDay[d]; const [, m, dd] = d.split('-').map(Number); return `<tr><td>${m}/${dd}</td><td>${n(r.uu)}</td><td>${n(r.qr)}</td><td>${n(r.pv)}</td><td>${n(r.contact)}</td><td>${n(r.book)}</td><td>${n(r.apply)}</td></tr>`; }).join('') : `<tr><td colspan="7">この期間の記録はありません</td></tr>`}
       </tbody></table></div>
-      <p class="st__note">訪問者は、同じ端末の同じ日の訪問を1人として数えています。経路は最初に来たときのものを30日おぼえて、予約・申し込みにも付けています。「自分の確認」は合計に入れていません（?nocount=1 を開いた端末）。</p>`;
+      <p class="st__note">訪問者は、同じ端末の同じ日の訪問を1人として数えています。経路は最初に来たときのものを30日おぼえて、予約・申し込みにも付けています。「自分の確認」は合計に入れていません（?nocount=1 を開いた端末）。</p>
+      ${formHtml(dates, formSrc, n)}`;
     app.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { range = +b.dataset.r; draw(); }));
+    const sent = app.querySelector('#formSent');
+    if (sent) sent.addEventListener('change', () => { ls.set('ittsu_form_sent', String(Math.max(0, parseInt(sent.value, 10) || 0))); draw(); });
+  };
+
+  /* ---------- フォーム営業 ---------- */
+  const formHtml = (dates, formSrc, n) => {
+    const sentN = Math.min(parseInt(ls.get('ittsu_form_sent') || '0', 10) || 0, formList ? formList.n : 0);
+    const ind = (formList && formList.ind) || {};
+    // 送った数（リストの上から sentN 件）を、文面・優先・業種ごとに数える
+    const sent = { pat: {}, pri: {}, ind: {} };
+    if (formList) for (let i = 0; i < sentN; i++) {
+      const g = formList.rows.substr(i * 4, 4);
+      sent.pat[g[0]] = (sent.pat[g[0]] || 0) + 1; sent.pri[g[1]] = (sent.pri[g[1]] || 0) + 1; sent.ind[g.slice(2)] = (sent.ind[g.slice(2)] || 0) + 1;
+    }
+    // 会社（目印）ごとの合計と、最初に来た日
+    const co = {};
+    dates.slice().reverse().forEach(d => Object.keys(data[d]).filter(isForm).forEach(s => {
+      const c = co[s] || (co[s] = { first: d });
+      F.forEach(k => { c[k] = (c[k] || 0) + (data[d][s][k] || 0); });
+    }));
+    const dims = { pat: {}, pri: {}, ind: {} };
+    const put = (o, k, c) => { const r = o[k] || (o[k] = { co: 0 }); r.co += (c.pv || c.uu) ? 1 : 0; F.forEach(f => { r[f] = (r[f] || 0) + (c[f] || 0); }); };
+    Object.keys(co).forEach(s => {
+      const m = s.match(FORM_RE), c = co[s];
+      put(dims.pat, m ? m[1] : FORM_OLD[s], c);
+      put(dims.pri, m ? m[2] : '?', c);
+      put(dims.ind, m ? m[3] : '?', c);
+    });
+    const pct = (a, b) => (b ? (a / b * 100).toFixed(1) + '%' : '-');
+    const table = (title, key, label, keys) => {
+      const ks = keys.filter(k => dims[key][k] || sent[key][k]);
+      return `<h3 class="st__h3">${title}</h3><div class="st__wrap"><table><thead><tr><th>${label}</th><th>送った数</th><th>来た会社</th><th>来た率</th><th>予約欄まで</th><th>予約</th><th>申し込み</th></tr></thead><tbody>
+        ${ks.length ? ks.map(k => { const r = dims[key][k] || {}; const sn = sent[key][k] || 0; return `<tr><td>${esc(key === 'pat' ? (PAT[k] || k) : key === 'pri' ? (k === '?' ? '不明（前の目印）' : k.toUpperCase()) : (ind[k] || (k === '?' ? '不明（前の目印）' : k)))}</td><td>${n(sn)}</td><td>${n(r.co)}</td><td>${pct(r.co || 0, sn)}</td><td>${n(r.contact)}</td><td>${n(r.book)}</td><td>${n(r.apply)}</td></tr>`; }).join('') : '<tr><td colspan="7">この期間の記録はありません</td></tr>'}
+      </tbody></table></div>`;
+    };
+    const coKeys = Object.keys(co).sort((a, b) => (co[b].apply || 0) - (co[a].apply || 0) || (co[b].book || 0) - (co[a].book || 0) || (co[b].contact || 0) - (co[a].contact || 0) || (co[a].first < co[b].first ? 1 : -1));
+    const total = Object.values(co).reduce((t, c) => { t.co += (c.pv || c.uu) ? 1 : 0; F.forEach(f => { t[f] = (t[f] || 0) + (c[f] || 0); }); return t; }, { co: 0 });
+    const indKeys = Object.keys(ind).concat(['?']);
+    return `
+      <h2>フォーム営業</h2>
+      <label class="st__sent">送った件数（リストの上から）<input id="formSent" type="number" min="0" inputmode="numeric" value="${sentN}"></label>
+      <div class="st__cards">
+        <div class="st__card st__card--qr"><p>来た会社</p><b>${n(total.co)}</b><small>送った ${n(sentN)}社のうち ${pct(total.co, sentN)}</small></div>
+        <div class="st__card"><p>予約欄まで見た</p><b>${n(total.contact)}</b><small>表示 ${n(total.pv)}回</small></div>
+        <div class="st__card"><p>予約</p><b>${n(total.book)}</b><small>&nbsp;</small></div>
+        <div class="st__card"><p>申し込み</p><b>${n(total.apply)}</b><small>&nbsp;</small></div>
+      </div>
+      ${table('文面ごと', 'pat', '文面', ['s', 't', 'g'])}
+      ${table('優先ごと', 'pri', '優先', ['a', 'b', 'c', 'd', '?'])}
+      ${table('業種ごと', 'ind', '業種', indKeys)}
+      <h3 class="st__h3">来た会社（目印）</h3>
+      <div class="st__wrap"><table><thead><tr><th>目印</th><th>最初に来た日</th><th>文面</th><th>優先</th><th>業種</th><th>表示回数</th><th>予約欄まで</th><th>予約</th><th>申し込み</th></tr></thead><tbody>
+        ${coKeys.length ? coKeys.map(s => { const c = co[s], m = s.match(FORM_RE); const [, mm, dd] = c.first.split('-').map(Number); return `<tr><td>${esc(s)}</td><td>${mm}/${dd}</td><td>${m ? m[1].replace(/[stg]/, x => ({ s: '見本', t: '謎の話', g: '一般的' }[x])) : esc(s)}</td><td>${m ? m[2].toUpperCase() : '-'}</td><td>${m ? esc(ind[m[3]] || m[3]) : '-'}</td><td>${n(c.pv)}</td><td>${n(c.contact)}</td><td>${n(c.book)}</td><td>${n(c.apply)}</td></tr>`; }).join('') : '<tr><td colspan="9">この期間の記録はありません</td></tr>'}
+      </tbody></table></div>
+      <p class="st__note">「送った件数」は、フォーム営業リストの上から何件まで送ったかを入れてください（この端末に覚えます）。送った数は、その件数までの文面・優先・業種の内訳です。来た会社は、期間内に一度でもサイトを開いた目印の数です。目印から会社名を見るときは、スプシ「フォーム営業」タブの「目印」列で探してください。</p>`;
   };
   load();
 })();
