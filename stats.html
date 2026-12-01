@@ -131,16 +131,21 @@
       <p class="st__note">訪問者は、同じ端末の同じ日の訪問を1人として数えています。経路は最初に来たときのものを30日おぼえて、予約・申し込みにも付けています。「自分の確認」は合計に入れていません（?nocount=1 を開いた端末）。</p>
       ${formHtml(dates, formSrc, n)}`;
     app.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { range = +b.dataset.r; draw(); }));
-    const sent = app.querySelector('#formSent');
-    if (sent) sent.addEventListener('change', () => { ls.set('ittsu_form_sent', String(Math.max(0, parseInt(sent.value, 10) || 0))); draw(); });
+    [['#formSent', 'ittsu_form_sent'], ['#formSentAll', 'ittsu_form_sent_all']].forEach(([sel, key]) => {
+      const el = app.querySelector(sel);
+      if (el) el.addEventListener('change', () => { ls.set(key, String(Math.max(0, parseInt(el.value, 10) || 0))); draw(); });
+    });
   };
 
   /* ---------- フォーム営業 ---------- */
   const formHtml = (dates, formSrc, n) => {
     const sentN = Math.min(parseInt(ls.get('ittsu_form_sent') || '0', 10) || 0, formList ? formList.n : 0);
+    const sentAll = parseInt(ls.get('ittsu_form_sent_all') || '0', 10) || 0; // 共通のURL（?from=form）で送った件数
+    const sentTotal = sentN + sentAll;
     const ind = (formList && formList.ind) || {};
     // 送った数（リストの上から sentN 件）を、文面・優先・業種ごとに数える
     const sent = { pat: {}, pri: {}, ind: {} };
+    if (sentAll) { sent.pat['?'] = sentAll; sent.pri['?'] = sentAll; sent.ind['?'] = sentAll; }
     if (formList) for (let i = 0; i < sentN; i++) {
       const g = formList.rows.substr(i * 4, 4);
       sent.pat[g[0]] = (sent.pat[g[0]] || 0) + 1; sent.pri[g[1]] = (sent.pri[g[1]] || 0) + 1; sent.ind[g.slice(2)] = (sent.ind[g.slice(2)] || 0) + 1;
@@ -172,9 +177,10 @@
     const indKeys = Object.keys(ind).concat(['?']);
     return `
       <h2>フォーム営業</h2>
-      <label class="st__sent">送った件数（リストの上から）<input id="formSent" type="number" min="0" inputmode="numeric" value="${sentN}"></label>
+      <label class="st__sent">会社ごとのURLで送った件数（リストの上から）<input id="formSent" type="number" min="0" inputmode="numeric" value="${sentN}"></label>
+      <label class="st__sent">共通のURL（?from=form）で送った件数<input id="formSentAll" type="number" min="0" inputmode="numeric" value="${sentAll}"></label>
       <div class="st__cards">
-        <div class="st__card st__card--qr"><p>来た会社</p><b>${n(total.co)}</b><small>送った ${n(sentN)}社のうち ${pct(total.co, sentN)}</small></div>
+        <div class="st__card st__card--qr"><p>来た会社</p><b>${n(total.co)}</b><small>送った ${n(sentTotal)}社のうち ${pct(total.co, sentTotal)}</small></div>
         <div class="st__card"><p>予約欄まで見た</p><b>${n(total.contact)}</b><small>表示 ${n(total.pv)}回</small></div>
         <div class="st__card"><p>予約</p><b>${n(total.book)}</b><small>&nbsp;</small></div>
         <div class="st__card"><p>申し込み</p><b>${n(total.apply)}</b><small>&nbsp;</small></div>
@@ -186,7 +192,7 @@
       <div class="st__wrap"><table><thead><tr><th>目印</th><th>最初に来た日</th><th>文面</th><th>優先</th><th>業種</th><th>表示回数</th><th>予約欄まで</th><th>予約</th><th>申し込み</th></tr></thead><tbody>
         ${coKeys.length ? coKeys.map(s => { const c = co[s], m = s.match(FORM_RE); const [, mm, dd] = c.first.split('-').map(Number); return `<tr><td>${esc(s)}</td><td>${mm}/${dd}</td><td>${m ? m[1].replace(/[stg]/, x => ({ s: '見本', t: '謎の話', g: '一般的' }[x])) : esc(s)}</td><td>${m ? m[2].toUpperCase() : '-'}</td><td>${m ? esc(ind[m[3]] || m[3]) : '-'}</td><td>${n(c.pv)}</td><td>${n(c.contact)}</td><td>${n(c.book)}</td><td>${n(c.apply)}</td></tr>`; }).join('') : '<tr><td colspan="9">この期間の記録はありません</td></tr>'}
       </tbody></table></div>
-      <p class="st__note">「送った件数」は、フォーム営業リストの上から何件まで送ったかを入れてください（この端末に覚えます）。送った数は、その件数までの文面・優先・業種の内訳です。来た会社は、期間内に一度でもサイトを開いた目印の数です（共通のURL ?from=form から来た分は、会社の区別がないので訪問者の数で足しています）。目印から会社名を見るときは、スプシ「フォーム営業」タブの「目印」列で探してください。</p>`;
+      <p class="st__note">「会社ごとのURLで送った件数」は、フォーム営業リストの上から何件まで会社ごとのURL（LPのURL列）で送ったか、「共通のURLで送った件数」は ?from=form で送れた件数を入れてください（どちらもこの端末に覚えます）。送った数は、その件数までの文面・優先・業種の内訳です。来た会社は、期間内に一度でもサイトを開いた目印の数です（共通のURL ?from=form から来た分は、会社の区別がないので訪問者の数で足しています）。目印から会社名を見るときは、スプシ「フォーム営業」タブの「目印」列で探してください。</p>`;
   };
   load();
 })();
