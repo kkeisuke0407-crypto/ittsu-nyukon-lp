@@ -1,9 +1,9 @@
 @charset "UTF-8";
 /* 見出し・筆文字・数字のフォントは、使う文字だけに絞ってサイト内に置く（build_fonts.py で作る）。
    Google Fonts から細切れで届くと、1語の中で書体がバラバラに切り替わって見えるため */
-@font-face{font-family:"Dela Gothic One";src:url(fonts/dela.woff2?v=6) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Yuji Syuku";src:url(fonts/yuji.woff2?v=5) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Anton";src:url(fonts/anton.woff2?v=5) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Dela Gothic One";src:url(fonts/dela.woff2?v=7) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Yuji Syuku";src:url(fonts/yuji.woff2?v=6) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Anton";src:url(fonts/anton.woff2?v=6) format("woff2");font-weight:400;font-display:swap}
 /* 一通入魂 LP：炭（黒）と和紙（生成り）のセクションを交互に。炎のグラデーション・筆文字・火の粉でメラメラ感。スマホ1カラム最大480px、PCは左右パネル */
 
 :root{
@@ -661,3 +661,6 @@ html.is-zoom{overflow:hidden}
 .stick__note{position:relative;z-index:1;width:max-content;max-width:100%;margin:0 auto 6px;padding:3px 12px;border-radius:999px;background:rgba(22,14,11,.9);color:#ffd84d;font-weight:900;font-size:11.5px;pointer-events:auto}
 .stick__btns{position:relative;z-index:1;display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
 .stick .btn--doc{min-height:58px;font-size:15px;background:#1e1410;color:#ffd84d;pointer-events:auto}
+.ctab__more{padding:12px 14px 18px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.9;color:var(--mute)}
+.ctab__more button{padding:0 3px;border:0;background:none;color:var(--fire1);font:900 13px var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ctab__btns button[hidden]{display:none}

@@ -277,15 +277,19 @@ document.querySelectorAll('form[data-apply], form[data-inquiry], form[data-doc]'
     t.tabIndex = on ? 0 : -1;
     document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
   });
-  tabs.forEach((t, i) => {
+  const shown = tabs.filter(t => !t.hidden); /* 申し込み・問い合わせのタブは隠し、下のリンクから開く */
+  shown.forEach((t, i) => {
     t.addEventListener('click', () => show(t.id.slice(4)));
     t.addEventListener('keydown', e => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      const n = shown[(i + (e.key === 'ArrowRight' ? 1 : -1) + shown.length) % shown.length];
       show(n.id.slice(4)); n.focus();
     });
   });
-  document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => show(a.dataset.open)));
+  document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => {
+    show(a.dataset.open);
+    if (a.closest('.ctab__more')) document.getElementById('pane-' + a.dataset.open).scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }));
   if (location.hash === '#inquiry' || location.hash === '#doc') { show(location.hash.slice(1)); document.getElementById('ctab').scrollIntoView({ block: 'start' }); }
 
   /* 無料相談の予約。自前の予約ツール（../予約ツール_GAS、Google Apps Script）から空き日時をもらい、
