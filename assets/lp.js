@@ -228,8 +228,10 @@ document.querySelectorAll('.char--hero, .char--must, .stick__goat').forEach(el =
 });
 
 /* 申し込み・問い合わせのフォーム。予約と同じ受付（../予約ツール_GAS、#book の data-api）へ送り、受け付けたら thanks.html へ */
-document.querySelectorAll('form[data-apply], form[data-inquiry]').forEach(f => {
-  const kind = f.hasAttribute('data-inquiry') ? 'inquiry' : 'apply';
+document.querySelectorAll('form[data-apply], form[data-inquiry], form[data-doc]').forEach(f => {
+  // 資料請求（data-doc）は、受付には問い合わせとして送り、終わったら資料のPDFを開けるページへ
+  const doc = f.hasAttribute('data-doc');
+  const kind = f.hasAttribute('data-inquiry') || doc ? 'inquiry' : 'apply';
   const bookEl = document.getElementById('book');
   const dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('bookapi');
   const api = dev || (bookEl && bookEl.dataset.api) || '';
@@ -243,10 +245,10 @@ document.querySelectorAll('form[data-apply], form[data-inquiry]').forEach(f => {
   f.addEventListener('change', () => { if (!msg.hidden) say(''); });
   f.addEventListener('submit', e => {
     e.preventDefault();
-    const bad = kind === 'apply' && (!g('company') || !g('name')) ? '会社名とお名前を入れてください。'
+    const bad = (kind === 'apply' || doc) && (!g('company') || !g('name')) ? '会社名とお名前を入れてください。'
       : kind === 'inquiry' && !g('name') ? 'お名前を入れてください。'
       : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g('email')) ? 'メールアドレスを確かめてください。'
-      : kind === 'inquiry' && !g('note') ? 'お問い合わせ内容を入れてください。'
+      : kind === 'inquiry' && !doc && !g('note') ? 'お問い合わせ内容を入れてください。'
       : !f.elements.agree.checked ? 'プライバシーポリシーへの同意が必要です。' : '';
     if (bad) { say(bad); return; }
     if (!api) { say('受付は準備中です。お手数ですが「無料相談を予約」からご連絡ください。'); return; }
@@ -254,9 +256,10 @@ document.querySelectorAll('form[data-apply], form[data-inquiry]').forEach(f => {
     btn.disabled = true; btn.textContent = '送信しています…';
     const body = { kind, agree: true, website: g('website'), src: ITTSU.src };
     (kind === 'inquiry' ? ['company', 'name', 'email', 'note'] : ['company', 'name', 'email', 'tel', 'volume', 'plan', 'list', 'when', 'note']).forEach(k => { body[k] = g(k); });
+    if (doc) body.note = '【資料請求】サービス資料（PDF）を受け取りました';
     fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(r => r.json()).then(j => {
-        if (j.ok) { location.href = 'thanks.html?type=' + kind; return; }
+        if (j.ok) { location.href = 'thanks.html?type=' + (doc ? 'doc' : kind); return; }
         say(j.error || '送信できませんでした。もう一度お試しください。');
         btn.disabled = false; btn.textContent = label;
       })
@@ -264,7 +267,7 @@ document.querySelectorAll('form[data-apply], form[data-inquiry]').forEach(f => {
   });
 });
 
-/* 予約・申し込み・問い合わせのタブ。ページ内のボタン（data-open="book" / "apply" / "inquiry"）や、URLの #inquiry からも切り替える */
+/* 予約・申し込み・問い合わせ・資料請求のタブ。ページ内のボタン（data-open="book" / "apply" / "inquiry" / "doc"）や、URLの #inquiry・#doc からも切り替える */
 (() => {
   const tabs = Array.from(document.querySelectorAll('#ctab [role="tab"]'));
   if (!tabs.length) return;
@@ -283,7 +286,7 @@ document.querySelectorAll('form[data-apply], form[data-inquiry]').forEach(f => {
     });
   });
   document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => show(a.dataset.open)));
-  if (location.hash === '#inquiry') { show('inquiry'); document.getElementById('ctab').scrollIntoView({ block: 'start' }); }
+  if (location.hash === '#inquiry' || location.hash === '#doc') { show(location.hash.slice(1)); document.getElementById('ctab').scrollIntoView({ block: 'start' }); }
 
   /* 無料相談の予約。自前の予約ツール（../予約ツール_GAS、Google Apps Script）から空き日時をもらい、
      選んだ枠でGoogleカレンダーに予定を入れる。オンラインはGoogle Meetのリンクが自動で付く。

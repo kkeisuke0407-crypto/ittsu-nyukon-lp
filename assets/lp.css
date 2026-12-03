@@ -1,9 +1,9 @@
 @charset "UTF-8";
 /* 見出し・筆文字・数字のフォントは、使う文字だけに絞ってサイト内に置く（build_fonts.py で作る）。
    Google Fonts から細切れで届くと、1語の中で書体がバラバラに切り替わって見えるため */
-@font-face{font-family:"Dela Gothic One";src:url(fonts/dela.woff2?v=3) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Yuji Syuku";src:url(fonts/yuji.woff2?v=2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Anton";src:url(fonts/anton.woff2?v=2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Dela Gothic One";src:url(fonts/dela.woff2?v=4) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Yuji Syuku";src:url(fonts/yuji.woff2?v=3) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Anton";src:url(fonts/anton.woff2?v=3) format("woff2");font-weight:400;font-display:swap}
 /* 一通入魂 LP：炭（黒）と和紙（生成り）のセクションを交互に。炎のグラデーション・筆文字・火の粉でメラメラ感。スマホ1カラム最大480px、PCは左右パネル */
 
 :root{
@@ -594,7 +594,7 @@ html.is-zoom{overflow:hidden}
 
 /* ---------- 予約・申し込み ---------- */
 .ctab{position:relative;z-index:1;margin-top:8px;border-radius:14px;background:var(--washi);color:var(--ink);text-align:left;overflow:hidden}
-.ctab__btns{display:grid;grid-template-columns:repeat(3,1fr);background:var(--sumi2)}
+.ctab__btns{display:grid;grid-template-columns:repeat(2,1fr);background:var(--sumi2)}
 .ctab__btns button{display:grid;gap:2px;padding:12px 6px;border:0;background:transparent;color:#d9bfa3;font:900 15px/1.3 var(--f);text-align:center;cursor:pointer}
 .ctab__btns button span{font-size:11px;font-weight:700}
 .ctab__btns button[aria-selected="true"]{background:var(--washi);color:var(--fire1)}
@@ -651,3 +651,10 @@ html.is-zoom{overflow:hidden}
 .vs__col:not(.vs__col--us) .ph--vs{opacity:.75;filter:grayscale(.6)}
 .vs__col--us .ph--vs{box-shadow:0 0 0 2px var(--fire2),0 0 22px rgba(255,110,20,.35)}
 .envs>.ph{opacity:.85;filter:grayscale(1);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+
+/* 資料請求（2026-12-03） */
+.btn--doc{min-height:52px;font-size:15px;background:transparent;color:#ffd84d;box-shadow:0 0 0 2px #ffd84d inset;text-shadow:none}
+.trial .btn--doc{margin-top:8px}
+.fv__case{position:relative;z-index:1;margin-top:10px;text-align:center;font-weight:900;font-size:14px;line-height:1.5;color:#fff}
+.fv__case small{display:block;font-size:11px;font-weight:700;color:#d9bfa3}
+.form__lead{font-size:13px;line-height:1.7;font-weight:700;color:var(--mute)}
