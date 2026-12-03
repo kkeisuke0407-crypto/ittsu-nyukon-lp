@@ -256,7 +256,7 @@ document.querySelectorAll('form[data-apply], form[data-inquiry], form[data-doc]'
     btn.disabled = true; btn.textContent = '送信しています…';
     const body = { kind, agree: true, website: g('website'), src: ITTSU.src };
     (kind === 'inquiry' ? ['company', 'name', 'email', 'note'] : ['company', 'name', 'email', 'tel', 'volume', 'plan', 'list', 'when', 'note']).forEach(k => { body[k] = g(k); });
-    if (doc) body.note = '【資料請求】サービス資料（PDF）を受け取りました';
+    if (doc) body.note = '【資料請求】サービス資料をメールで送ってください';
     fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(r => r.json()).then(j => {
         if (j.ok) { location.href = 'thanks.html?type=' + (doc ? 'doc' : kind); return; }
