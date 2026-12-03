@@ -253,7 +253,7 @@ document.querySelectorAll('form[data-apply], form[data-inquiry]').forEach(f => {
     say('');
     btn.disabled = true; btn.textContent = '送信しています…';
     const body = { kind, agree: true, website: g('website'), src: ITTSU.src };
-    (kind === 'inquiry' ? ['company', 'name', 'email', 'note'] : ['company', 'name', 'email', 'tel', 'volume', 'plan', 'list', 'when', 'code', 'note']).forEach(k => { body[k] = g(k); });
+    (kind === 'inquiry' ? ['company', 'name', 'email', 'note'] : ['company', 'name', 'email', 'tel', 'volume', 'plan', 'list', 'when', 'note']).forEach(k => { body[k] = g(k); });
     fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(r => r.json()).then(j => {
         if (j.ok) { location.href = 'thanks.html?type=' + kind; return; }
@@ -341,7 +341,6 @@ document.querySelectorAll('form[data-apply], form[data-inquiry]').forEach(f => {
         <label>メールアドレス<em>必須</em><input type="email" name="email" autocomplete="email" maxlength="200" required value="${v('email')}"></label>
         <label>電話番号${phone ? '<em>必須</em>' : ''}<input type="tel" name="tel" autocomplete="tel" maxlength="30" ${phone ? 'required' : ''} value="${v('tel')}"></label>
         <label>相談したいこと<textarea name="note" rows="3" maxlength="1000" placeholder="売りたいサービスや、送りたい相手など">${v('note')}</textarea></label>
-        <label>特典コード<input type="text" name="code" autocomplete="off" maxlength="30" placeholder="チラシをお持ちの方のみ" value="${v('code')}"></label>
         <label class="bk-hp" aria-hidden="true">ホームページ<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
         <label class="form__agree"><input type="checkbox" name="agree" required ${st.input.agree ? 'checked' : ''}><span><a href="privacy.html">プライバシーポリシー</a>に同意する</span></label>
         <button class="btn btn--fire" type="submit">この日時で予約する</button>
@@ -352,7 +351,7 @@ document.querySelectorAll('form[data-apply], form[data-inquiry]').forEach(f => {
   const keep = () => {
     const f = book.querySelector('.bk-form');
     if (!f) return;
-    ['company', 'name', 'email', 'tel', 'note', 'code'].forEach(k => { st.input[k] = f.elements[k].value; });
+    ['company', 'name', 'email', 'tel', 'note'].forEach(k => { st.input[k] = f.elements[k].value; });
     st.input.agree = f.elements.agree.checked;
   };
 
@@ -384,7 +383,7 @@ document.querySelectorAll('form[data-apply], form[data-inquiry]').forEach(f => {
     const btn = f.querySelector('button[type="submit"]');
     btn.disabled = true; btn.textContent = '予約しています…';
     const body = { way: st.way, date: st.day, time: st.time, agree: true, website: f.elements.website.value, src: ITTSU.src };
-    ['company', 'name', 'email', 'tel', 'note', 'code'].forEach(k => { body[k] = f.elements[k].value.trim(); });
+    ['company', 'name', 'email', 'tel', 'note'].forEach(k => { body[k] = f.elements[k].value.trim(); });
     fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(r => r.json()).then(j => {
         if (j.ok) { location.href = `thanks.html?type=book&way=${st.way}&at=${encodeURIComponent(when(st.day, st.time))}`; return; }
