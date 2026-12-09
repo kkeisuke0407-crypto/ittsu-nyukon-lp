@@ -441,39 +441,6 @@ a{color:inherit}
 .shot p{margin-top:6px;font-weight:900;font-size:12.5px;line-height:1.5}
 .shot p b{margin-right:6px;font:400 13px var(--num);color:var(--fire1)}
 
-/* ---------- LPサンプル ---------- */
-.works{text-align:center}
-.works__sub{margin-top:10px;font-weight:700;font-size:13.5px;line-height:1.8;color:#d9bfa3}
-.wcar{position:relative;z-index:1;margin-top:24px}
-.wcar__track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 18px 22px;scrollbar-width:none}
-.wcar__track::-webkit-scrollbar{display:none}
-.wcard{flex:0 0 52%;max-width:220px;scroll-snap-align:center;display:flex;flex-direction:column;text-decoration:none;color:#fff;text-align:left;transform:scale(.92);opacity:.6;transition:transform .4s cubic-bezier(.2,1.2,.4,1),opacity .4s}
-.wcard.is-active{transform:none;opacity:1}
-.wcard__view{position:relative;aspect-ratio:210/297;overflow:hidden;border:3px solid #3a2519;border-radius:6px;background:#fff;box-shadow:0 12px 28px rgba(0,0,0,.45)}
-.wcard.is-active .wcard__view{border-color:var(--fire2);box-shadow:0 0 0 1px var(--fire3),0 0 26px rgba(255,110,20,.45)}
-.wcard__no{margin-top:10px;font:400 13px var(--num);letter-spacing:.14em;color:var(--fire3)}
-.wcard__ind{font-weight:900;font-size:15px;line-height:1.4}
-.wcard__h{margin-top:2px;font-size:12.5px;line-height:1.6;color:#d9bfa3}
-.works .dots button{background:#5a3d2c}
-.wcard{border:0;background:none;padding:0;font:inherit;cursor:zoom-in}
-.wcard__view img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
-.wcard__zoom{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:rgba(29,20,16,.82);box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.wcard__zoom::before{content:"";position:absolute;left:8px;top:8px;width:11px;height:11px;border:2.5px solid #fff;border-radius:50%}
-.wcard__zoom::after{content:"";position:absolute;left:21px;top:20px;width:2.5px;height:8px;background:#fff;border-radius:2px;transform:rotate(-45deg)}
-/* 見本の拡大表示 */
-html.is-zoom{overflow:hidden}
-.zoom{position:fixed;inset:0;z-index:9999;display:grid;grid-template-rows:auto 1fr auto;background:rgba(14,9,6,.98)}
-.zoom[hidden]{display:none}
-.zoom__bar{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;color:#ffd9a8}
-.zoom__ttl{flex:1;font-weight:900;font-size:14px}
-.zoom__x{width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;cursor:pointer}
-.zoom__body{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px 12px;text-align:center}
-.zoom__img{display:block;width:min(100%,760px);height:auto;margin:0 auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.zoom__nav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border:0;border-radius:50%;background:rgba(29,20,16,.85);color:#fff;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
-.zoom__nav--prev{left:8px}
-.zoom__nav--next{right:8px}
-.zoom__note{padding:6px 12px 12px;text-align:center;font-size:11px;color:#bba48f}
-
 /* ---------- PC左パネル：3段のしくみ ---------- */
 .sflow{list-style:none;margin:0;padding:0;display:grid;gap:22px;width:min(300px,100%)}
 .sflow li{position:relative;display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;padding:12px 14px;border:1px solid #5a3a26;border-radius:12px;background:rgba(255,255,255,.04);text-align:left}
