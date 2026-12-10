@@ -1,7 +1,7 @@
 @charset "UTF-8";
 /* 見出し・筆文字・数字のフォントは、使う文字だけに絞ってサイト内に置く（build_fonts.py で作る）。
    Google Fonts から細切れで届くと、1語の中で書体がバラバラに切り替わって見えるため */
-@font-face{font-family:"Dela Gothic One";src:url(fonts/dela.woff2?v=9) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Dela Gothic One";src:url(fonts/dela.woff2?v=10) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Yuji Syuku";src:url(fonts/yuji.woff2?v=7) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Anton";src:url(fonts/anton.woff2?v=7) format("woff2");font-weight:400;font-display:swap}
 /* 一通入魂 LP：炭（黒）と和紙（生成り）のセクションを交互に。炎のグラデーション・筆文字・火の粉でメラメラ感。スマホ1カラム最大480px、PCは左右パネル */
@@ -631,3 +631,15 @@ a{color:inherit}
 .ctab__more{padding:12px 14px 18px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.9;color:var(--mute)}
 .ctab__more button{padding:0 3px;border:0;background:none;color:var(--fire1);font:900 13px var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ctab__btns button[hidden]{display:none}
+/* 2026-12-11 4段の札・100通の案内 */
+.fv__steps--4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fv__steps--4 li{padding:7px 2px}
+.fv__steps--4 li+li::before{left:-9px;width:6px;height:6px;margin-top:-3px;border-width:2px 2px 0 0}
+.fv__steps--4 b{font-size:clamp(11px,3.1vw,13px)}
+.fv__steps--4 span{font-size:10px}
+.deal__lead{margin:18px 0 0;text-align:center;color:#fff;font-weight:700;font-size:13px;line-height:1.6}
+.deal__lead b{font-size:15px;color:var(--fire3)}
+.trial__lead{margin-top:10px;font-weight:700;font-size:13px;line-height:1.7}
+.st3__txt a{color:var(--fire3);text-decoration:underline}
+.ex .str__lead:last-child{margin-top:26px}
+.st3__num--wrap{flex-wrap:wrap}.st3__num--wrap small{flex-basis:100%;margin-left:0}
