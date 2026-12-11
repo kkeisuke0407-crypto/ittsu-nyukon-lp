@@ -1,9 +1,9 @@
 @charset "UTF-8";
 /* 見出し・筆文字・数字のフォントは、使う文字だけに絞ってサイト内に置く（build_fonts.py で作る）。
    Google Fonts から細切れで届くと、1語の中で書体がバラバラに切り替わって見えるため */
-@font-face{font-family:"Dela Gothic One";src:url(fonts/dela.woff2?v=11) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Yuji Syuku";src:url(fonts/yuji.woff2?v=7) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Anton";src:url(fonts/anton.woff2?v=7) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Dela Gothic One";src:url(fonts/dela.woff2?v=12) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Yuji Syuku";src:url(fonts/yuji.woff2?v=8) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Anton";src:url(fonts/anton.woff2?v=8) format("woff2");font-weight:400;font-display:swap}
 /* 一通入魂 LP：炭（黒）と和紙（生成り）のセクションを交互に。炎のグラデーション・筆文字・火の粉でメラメラ感。スマホ1カラム最大480px、PCは左右パネル */
 
 :root{
