@@ -711,3 +711,29 @@ a{color:inherit}
 .rep__next li{position:relative;padding:8px 10px 8px 36px;border:1px solid #e2d6bb;border-radius:6px;background:#fff;font-size:12.5px;line-height:1.65;counter-increment:n}
 .rep__next li::before{content:counter(n);position:absolute;left:9px;top:9px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:linear-gradient(100deg,#a77d24,#d9b45a);color:#141414;font:700 11px var(--num)}
 .rep__next b{display:block;font-size:11px;color:#8a6414}
+/* 2026-12-13 PC左パネル：画面が低くてもスクロールバーを出さず、1画面に収める */
+.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}
+@media (min-width:1024px) and (max-height:760px){
+  .side--l{gap:10px;padding-block:18px;justify-content:safe center}
+  .side--l .logo--lg .logo__emb{height:42px}.side--l .logo--lg .logo__img{height:34px}
+  .side--l .sflow{gap:10px}
+  .side--l .sflow li{padding:6px 10px;column-gap:10px;grid-template-columns:34px 1fr}
+  .side--l .sflow b{width:34px;height:34px;font-size:14px}
+  .side--l .sflow__t{font-size:16px}
+  .side--l .sflow__d{font-size:12px}
+  .side--l .sflow__d em{font-size:19px}
+  .side--l .sflow li+li::before{top:-9px;width:8px;height:8px;margin-left:-4px}
+  .side--l .sflow__src{margin-top:-6px}
+  .side--l .price-badge--side{width:170px;margin:0 auto}
+  .side--l .btn{min-height:50px;font-size:16px}
+}
+@media (min-width:1024px) and (max-height:640px){
+  .side--l .sflow__d{display:none}
+  .side--l .sflow li{padding:5px 10px}
+  .side--l .sflow b{grid-row:auto}
+  .side--l .sflow__src{display:none}
+  .side--l .price-badge--side{width:150px}
+}
+@media (min-width:1024px) and (max-height:520px){
+  .side--l .price-badge--side{display:none}
+}
