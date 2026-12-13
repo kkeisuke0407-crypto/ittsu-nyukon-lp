@@ -66,7 +66,7 @@ const ITTSU = (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-  /* 炎と火の粉は fx.js で描く */
+  /* 炎と火の粉の演出は2026-12-13（ボスレター）でやめた */
 
   /* 見出しを1文字ずつに分ける（中のspanは残す） */
   $$('[data-split-io]').forEach(el => {
